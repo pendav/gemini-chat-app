@@ -1,36 +1,132 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# **🤖 Gemini Chat Architect**
 
-## Getting Started
+Una aplicación de chat moderna construida con **Next.js 15**, enfocada en la modularidad, seguridad y persistencia local de datos.
 
-First, run the development server:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## **🏗️ Arquitectura de Componentes**
+
+Hemos seguido un patrón de **Separación de Responsabilidades (SoC)**, dividiendo la interfaz en componentes atómicos y especializados.
+
+
+### **🧩 Componentes del Chat (/components/chat)**
+
+
+<table>
+  <tr>
+   <td><strong>Componente</strong>
+   </td>
+   <td><strong>Responsabilidad</strong>
+   </td>
+   <td><strong>Características Técnicas</strong>
+   </td>
+  </tr>
+  <tr>
+   <td><strong>ChatSidebar</strong>
+   </td>
+   <td>Gestión del historial
+   </td>
+   <td>Filtra por usuario, permite crear nuevos hilos y borrar chats con confirmación vía <strong>Sonner</strong>.
+   </td>
+  </tr>
+  <tr>
+   <td><strong>MessageList</strong>
+   </td>
+   <td>Visualización de mensajes
+   </td>
+   <td>Maneja el auto-scroll automático y renderiza burbujas de chat diferenciadas por rol (User/AI).
+   </td>
+  </tr>
+  <tr>
+   <td><strong>ChatInput</strong>
+   </td>
+   <td>Entrada de datos
+   </td>
+   <td>Gestiona el estado local del input y previene envíos duplicados mediante estados de carga.
+   </td>
+  </tr>
+  <tr>
+   <td><strong>ChatHeader</strong>
+   </td>
+   <td>Identidad y Navegación
+   </td>
+   <td>Muestra la información de sesión del usuario de Google y accesos rápidos al perfil.
+   </td>
+  </tr>
+</table>
+
+
+
+### **🛠️ Core Tecnológico**
+
+
+
+* **Autenticación:** NextAuth.js con Google Provider para asegurar que cada usuario tenga su propio espacio de datos.
+* **Base de Datos (Browser-side):** IndexedDB a través de **Dexie.js**. Esto permite:
+    * Persistencia de chats sin costo de servidor.
+    * Carga instantánea (Offline-first).
+    * Privacidad total (los datos no salen del navegador del usuario).
+* **UI & Estilos:** Tailwind CSS para un diseño oscuro moderno y Sonner para un sistema de notificaciones no bloqueante.
+
+
+---
+
+
+## **📂 Estructura de Datos (IndexedDB)**
+
+Para mantener la integridad, implementamos una relación **1:N** entre Chats y Mensajes:
+```typescript
+// Esquema de Dexie.js
+db.version(1).stores({
+  chats: '++id, userEmail, updatedAt', // Metadatos de la conversación
+  messages: '++id, chatId'             // Mensajes vinculados por ID de chat
+});
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## **🚀 Flujo de Usuario**
 
-## Learn More
 
-To learn more about Next.js, take a look at the following resources:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Gatekeeping:** El punto de entrada es /auth/signin. Ninguna ruta interna es accesible sin una sesión válida de Google.
+2. **Dashboard/Perfil:** Una vez autenticado, el usuario puede gestionar su información antes de entrar al entorno de chat.
+3. **Persistencia Automática:** Al enviar el primer mensaje, el sistema genera automáticamente un título para el chat y lo guarda en la base de datos local.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## **🛠️ Instalación y Desarrollo**
+
+
+
+1. Clona el repositorio.
+2. Instala las dependencias: 
+```bash
+npm install
+```
+3. Configura tus variables de entorno en .env.local:
+    * GOOGLE_CLIENT_ID
+    * GOOGLE_CLIENT_SECRET
+    * NEXTAUTH_SECRET
+    * GEMINI_API_KEY
+4. Inicia el servidor de desarrollo:
+```bash
+npm run dev
+```
+
+
+---
+
+
+### **Proyectos Futuros (Roadmap)**
+
+
+
+* [ ] Renderizado de **Markdown** para bloques de código.
+* [ ] Buscador de mensajes dentro del historial.
+* [ ] Temas personalizados (Light/Dark mode) persistidos en la DB.
+
+
+---
